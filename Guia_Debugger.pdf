@@ -1,0 +1,401 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 6 0 R 8 0 R ] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /FC 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 4191 >>
+stream
+BT
+/F2 18 Tf
+1 0 0 1 50 792 Tm
+(Guia Simples: O que e o Debugger?) Tj
+ET
+BT
+/F2 13 Tf
+1 0 0 1 50 758 Tm
+(1. O que e um debugger?) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 736 Tm
+(Um debugger e uma ferramenta que ajuda a encontrar e corrigir erros no codigo de um) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 721 Tm
+(programa. O nome vem da palavra inglesa "bug" \(inseto\), porque ha muitos anos um erro num) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 706 Tm
+(computador foi causado literalmente por uma mariposa presa dentro da maquina. Desde entao,) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 691 Tm
+("bug" passou a significar "erro no codigo", e "debug" significa "remover esse erro".) Tj
+ET
+BT
+/F2 13 Tf
+1 0 0 1 50 670 Tm
+(2. Porque precisamos de depurar codigo?) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 648 Tm
+(Quase ninguem escreve codigo perfeito a primeira tentativa. E completamente normal que o) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 633 Tm
+(programa nao funcione como esperado logo de inicio. Existem dois tipos principais de erros:) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 612 Tm
+(- Erros de sintaxe: o codigo esta escrito de forma incorreta \(por exemplo, falta uma) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 597 Tm
+(  virgula ou um simbolo\), e o programa nem sequer consegue comecar a correr.) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 579 Tm
+(- Erros de logica: o codigo corre sem problemas, mas o resultado final nao e o que) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 564 Tm
+(  esperavamos \(por exemplo, uma soma que da o valor errado\).) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 546 Tm
+(O debugger ajuda-nos a encontrar exatamente onde e porque algo correu mal.) Tj
+ET
+BT
+/F2 13 Tf
+1 0 0 1 50 525 Tm
+(3. O metodo mais simples: console.log\(\)) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 503 Tm
+(A forma mais basica de depurar codigo em JavaScript e usar console.log\(\) para imprimir) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 488 Tm
+(valores de variaveis em pontos especificos do codigo. Isto permite "espreitar" o que esta a) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 473 Tm
+(acontecer por dentro do programa, passo a passo.) Tj
+ET
+BT
+/FC 10 Tf
+1 0 0 1 70 452 Tm
+(console.log\(numero\);) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 437 Tm
+(Se o valor impresso nao for o que esperavamos, ja sabemos que o problema esta algures antes) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 422 Tm
+(dessa linha.) Tj
+ET
+BT
+/F2 13 Tf
+1 0 0 1 50 401 Tm
+(4. As ferramentas de developer do navegador \(DevTools\)) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 379 Tm
+(Todos os navegadores modernos \(Chrome, Firefox, Edge, etc.\) tem ferramentas incorporadas) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 364 Tm
+(para depurar codigo, chamadas "DevTools" \(ferramentas de desenvolvedor\).) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 343 Tm
+(Como abrir:) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 322 Tm
+(- Prime a tecla F12 no teclado, ou) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 304 Tm
+(- Clica com o botao direito do rato em qualquer parte da pagina e escolhe "Inspecionar") Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 289 Tm
+(  \(ou "Inspect"\).) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 271 Tm
+(Dentro das DevTools, ha varios separadores uteis:) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 250 Tm
+(- Console: mostra mensagens de erro \(normalmente a vermelho\) e qualquer coisa impressa) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 235 Tm
+(  com console.log\(\).) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 217 Tm
+(- Sources \(Fontes\): mostra o codigo e permite colocar "pontos de paragem" \(breakpoints\).) Tj
+ET
+BT
+/F2 13 Tf
+1 0 0 1 50 199 Tm
+(5. O que e um breakpoint \(ponto de paragem\)?) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 177 Tm
+(Um breakpoint e um marcador que colocas numa linha especifica do codigo. Quando o programa) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 162 Tm
+(chega a essa linha, ele PARA automaticamente, e podes ver exatamente quais sao os valores de) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 147 Tm
+(todas as variaveis nesse momento exato, sem teres de adivinhar.) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 126 Tm
+(Para colocar um breakpoint nas DevTools: abre o separador "Sources", encontra o teu ficheiro) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 111 Tm
+(de codigo, e clica no numero da linha onde queres que o programa pare.) Tj
+ET
+BT
+/F2 13 Tf
+1 0 0 1 50 90 Tm
+(6. A palavra "debugger;" no proprio codigo) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 68 Tm
+(Tambem podes escrever a palavra debugger; diretamente dentro do teu codigo. Se as) Tj
+ET
+
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /FC 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 2760 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 1 50 792 Tm
+(ferramentas de developer estiverem abertas quando o programa chegar a essa linha, ele vai) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 777 Tm
+(parar automaticamente ali - e como colocar um breakpoint, mas escrito no proprio codigo.) Tj
+ET
+BT
+/FC 10 Tf
+1 0 0 1 70 756 Tm
+(function exemplo\(\) {) Tj
+ET
+BT
+/FC 10 Tf
+1 0 0 1 70 741 Tm
+(  debugger;) Tj
+ET
+BT
+/FC 10 Tf
+1 0 0 1 70 726 Tm
+(  console.log\("Isto so aparece depois de continuares"\);) Tj
+ET
+BT
+/FC 10 Tf
+1 0 0 1 70 711 Tm
+(}) Tj
+ET
+BT
+/F2 13 Tf
+1 0 0 1 50 696 Tm
+(7. Como ler uma mensagem de erro) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 674 Tm
+(Quando aparece um erro, normalmente ele diz-te tres coisas importantes:) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 653 Tm
+(- O tipo de erro \(por exemplo, TypeError ou SyntaxError\).) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 635 Tm
+(- Uma breve descricao do que correu mal.) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 617 Tm
+(- Em que linha do codigo o erro aconteceu.) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 599 Tm
+(Le a mensagem com calma - na maioria das vezes, ela ja te diz exatamente onde esta o) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 50 584 Tm
+(problema.) Tj
+ET
+BT
+/F2 13 Tf
+1 0 0 1 50 563 Tm
+(8. Passo a passo para comecar a depurar) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 541 Tm
+(- 1. Abre as DevTools do navegador \(tecla F12\).) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 523 Tm
+(- 2. Vai ao separador "Console" e ve se ha alguma mensagem de erro a vermelho.) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 505 Tm
+(- 3. Se houver, le o tipo de erro e o numero da linha indicado.) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 487 Tm
+(- 4. Vai a essa linha no teu codigo e tenta perceber o que esta mal.) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 469 Tm
+(- 5. Se nao for obvio, adiciona um console.log\(\) antes dessa linha para ver os valores) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 454 Tm
+(  das variaveis nesse ponto.) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 436 Tm
+(- 6. Corrige o codigo, grava, e testa outra vez.) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 418 Tm
+(- 7. Repete ate o programa funcionar como esperado.) Tj
+ET
+BT
+/F2 13 Tf
+1 0 0 1 50 400 Tm
+(9. Dicas finais) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 378 Tm
+(- Nao tenhas medo de errar - encontrar e corrigir erros faz parte normal de programar,) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 363 Tm
+(  ate para programadores experientes.) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 345 Tm
+(- Testa o codigo aos poucos, em vez de escrever tudo de uma vez - assim e mais facil) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 330 Tm
+(  encontrar onde esta o problema.) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 312 Tm
+(- Usa sempre console.log\(\) para "espreitar" valores quando nao tens a certeza do que) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 297 Tm
+(  esta a acontecer.) Tj
+ET
+BT
+/F1 11 Tf
+1 0 0 1 62 279 Tm
+(- Com o tempo, vais aprender a reconhecer rapidamente os tipos de erro mais comuns.) Tj
+ET
+
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f
+0000000009 00000 n
+0000000058 00000 n
+0000000123 00000 n
+0000000220 00000 n
+0000000322 00000 n
+0000000417 00000 n
+0000000563 00000 n
+0000004806 00000 n
+0000004952 00000 n
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+7764
+%%EOF

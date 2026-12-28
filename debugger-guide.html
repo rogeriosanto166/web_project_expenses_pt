@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Debugger na prática</title>
+<meta name="claude:search" content="Guia interativo em português sobre o debugger de JavaScript. Explica o que é um erro e como encontrá-lo, com exemplos de código que correm de verdade no navegador e mostram o resultado ou o erro exato. Inclui uma simulação visual da consola e do painel de breakpoints do Chrome DevTools, e um passo-a-passo clicável de uma depuração linha a linha. Pensado para quem nunca programou.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* layout: single-column reading column, code/console cards break out slightly wider */
+    --bg:#eef1f5;
+    --surface:#ffffff;
+    --surface-2:#f6f8fa;
+    --text:#1a2230;
+    --text-muted:#5b6673;
+    --border:#d9e0e7;
+    --accent:#2f6fed;
+    --accent-dark:#1d4fc4;
+    --accent-tint:#e8f0ff;
+    --success:#1f9d55;
+    --success-tint:#e7f8ee;
+    --error:#d6334a;
+    --error-tint:#fdeaed;
+    --console-bg:#1e2430;
+    --console-bg-2:#272e3d;
+    --console-text:#dbe2ea;
+    --console-muted:#8591a1;
+    --code-keyword:#7aa8ff;
+    --code-string:#8bd49c;
+    --code-comment:#8591a1;
+    --display-font:'IBM Plex Sans',system-ui,sans-serif;
+    --mono-font:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#14181f;
+      --surface:#1b2027;
+      --surface-2:#20262e;
+      --text:#e7ebf0;
+      --text-muted:#9aa5b1;
+      --border:#2c333d;
+      --accent:#6c9bff;
+      --accent-dark:#9cbcff;
+      --accent-tint:#1d2638;
+      --success:#4ecb85;
+      --success-tint:#15271d;
+      --error:#ff7a8a;
+      --error-tint:#2c1820;
+      --console-bg:#0f1319;
+      --console-bg-2:#171c24;
+      --console-text:#e7ebf0;
+      --console-muted:#7c8794;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#14181f;
+    --surface:#1b2027;
+    --surface-2:#20262e;
+    --text:#e7ebf0;
+    --text-muted:#9aa5b1;
+    --border:#2c333d;
+    --accent:#6c9bff;
+    --accent-dark:#9cbcff;
+    --accent-tint:#1d2638;
+    --success:#4ecb85;
+    --success-tint:#15271d;
+    --error:#ff7a8a;
+    --error-tint:#2c1820;
+    --console-bg:#0f1319;
+    --console-bg-2:#171c24;
+    --console-text:#e7ebf0;
+    --console-muted:#7c8794;
+    color-scheme: dark;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--display-font);
+    line-height:1.55;
+    padding:0 16px 80px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+  .wrap-wide{max-width:900px;margin:0 auto;}
+
+  header.hero{
+    max-width:760px;margin:0 auto;
+    padding:56px 0 28px;
+  }
+  .kicker{
+    font-family:var(--mono-font);
+    font-size:13px;
+    letter-spacing:.04em;
+    color:var(--accent);
+    margin:0 0 10px;
+  }
+  h1{
+    font-size:clamp(28px,5vw,40px);
+    line-height:1.12;
+    margin:0 0 14px;
+    text-wrap:balance;
+    letter-spacing:-0.01em;
+  }
+  .lede{
+    font-size:18px;
+    color:var(--text-muted);
+    max-width:60ch;
+    margin:0;
+  }
+
+  section{max-width:760px;margin:0 auto;padding:40px 0;border-top:1px solid var(--border);}
+  section.wide{max-width:900px;}
+  section:first-of-type{border-top:none;}
+  h2{
+    font-size:24px;
+    margin:0 0 6px;
+    letter-spacing:-0.01em;
+  }
+  .section-num{
+    font-family:var(--mono-font);
+    color:var(--accent);
+    font-size:14px;
+    display:block;
+    margin-bottom:4px;
+  }
+  p{margin:0 0 14px;max-width:68ch;}
+  .lead-p{color:var(--text-muted);font-size:16px;}
+
+  ul.points{margin:0 0 14px;padding-left:20px;}
+  ul.points li{margin-bottom:8px;max-width:64ch;}
+
+  code.inline{
+    font-family:var(--mono-font);
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    padding:1px 6px;
+    border-radius:4px;
+    font-size:0.9em;
+  }
+
+  /* ---- cards ---- */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:20px;
+    margin:18px 0;
+  }
+  .card-title{
+    font-weight:600;
+    font-size:15px;
+    margin:0 0 10px;
+    display:flex;align-items:center;gap:8px;
+  }
+
+  /* ---- code block (static, read-only) ---- */
+  pre.code{
+    font-family:var(--mono-font);
+    background:var(--console-bg);
+    color:var(--console-text);
+    border-radius:10px;
+    padding:16px 18px;
+    overflow-x:auto;
+    font-size:13.5px;
+    line-height:1.6;
+    margin:0 0 12px;
+  }
+  pre.code .k{color:var(--code-keyword);}
+  pre.code .s{color:var(--code-string);}
+  pre.code .c{color:var(--code-comment);}
+
+  /* ---- run button ---- */
+  .btn{
+    font-family:var(--display-font);
+    font-weight:600;
+    font-size:14px;
+    border:none;
+    border-radius:8px;
+    padding:10px 18px;
+    cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--accent);
+    color:#fff;
+    transition:background .15s ease;
+  }
+  .btn:hover{background:var(--accent-dark);}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .btn.secondary{
+    background:var(--surface-2);
+    color:var(--text);
+    border:1px solid var(--border);
+  }
+  .btn.secondary:hover{background:var(--border);}
+  .btn:disabled{opacity:.5;cursor:default;}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+
+  /* ---- console output panel ---- */
+  .console-out{
+    font-family:var(--mono-font);
+    font-size:13.5px;
+    background:var(--console-bg-2);
+    border-radius:10px;
+    padding:14px 16px;
+    min-height:48px;
+    margin-top:10px;
+    color:var(--console-muted);
+  }
+  .console-out .line{
+    padding:4px 0;
+    border-bottom:1px solid rgba(255,255,255,.06);
+    display:flex;gap:8px;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+  .console-out .line:last-child{border-bottom:none;}
+  .console-out .line.log{color:var(--console-text);}
+  .console-out .line.err{color:var(--error);}
+  .console-out .marker{opacity:.7;flex-shrink:0;}
+  .console-out .empty{color:var(--console-muted);font-style:italic;}
+
+  /* ---- devtools mockup ---- */
+  .browser-frame{
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow:hidden;
+    background:var(--surface);
+    margin:18px 0;
+  }
+  .browser-topbar{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 14px;
+    background:var(--surface-2);
+    border-bottom:1px solid var(--border);
+  }
+  .dot{width:10px;height:10px;border-radius:50%;}
+  .dot.r{background:#ff5f57;}
+  .dot.y{background:#febc2e;}
+  .dot.g{background:#28c840;}
+  .browser-url{
+    font-family:var(--mono-font);
+    font-size:12.5px;
+    color:var(--text-muted);
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:4px 10px;
+    margin-left:6px;
+  }
+  .devtools-tabs{
+    display:flex;gap:2px;
+    background:var(--console-bg);
+    padding:8px 10px 0;
+  }
+  .devtools-tab{
+    font-family:var(--mono-font);
+    font-size:12px;
+    color:var(--console-muted);
+    padding:7px 14px;
+    border-radius:6px 6px 0 0;
+  }
+  .devtools-tab.active{
+    background:var(--console-bg-2);
+    color:var(--console-text);
+  }
+  .devtools-panel{
+    background:var(--console-bg-2);
+    padding:14px 16px 18px;
+  }
+  .devtools-console-line{
+    font-family:var(--mono-font);
+    font-size:13px;
+    padding:5px 0;
+    display:flex;gap:8px;
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .devtools-console-line .prompt{color:var(--console-muted);}
+  .devtools-console-line.log{color:var(--console-text);}
+  .devtools-console-line.err{color:var(--error);background:rgba(214,51,74,.08);margin:0 -16px;padding:5px 16px;}
+  .callout{
+    display:flex;gap:10px;align-items:flex-start;
+    margin-top:14px;
+    padding:10px 12px;
+    background:var(--accent-tint);
+    border-radius:8px;
+    font-size:14px;
+  }
+  .callout .tag{
+    font-family:var(--mono-font);
+    font-weight:600;
+    color:var(--accent);
+    flex-shrink:0;
+  }
+
+  /* ---- sources / breakpoint mockup ---- */
+  .sources-panel{
+    display:grid;
+    grid-template-columns:1fr 200px;
+    gap:0;
+    background:var(--console-bg-2);
+  }
+  .sources-code{
+    font-family:var(--mono-font);
+    font-size:13px;
+    padding:12px 0;
+  }
+  .sources-code .srcline{
+    display:flex;
+    padding:3px 14px;
+    color:var(--console-muted);
+    position:relative;
+  }
+  .sources-code .srcline .ln{
+    width:22px;flex-shrink:0;text-align:right;margin-right:12px;user-select:none;
+  }
+  .sources-code .srcline .txt{color:var(--console-text);white-space:pre;}
+  .sources-code .srcline.breakpoint .ln{color:#fff;background:var(--error);border-radius:3px;}
+  .sources-code .srcline.current{background:rgba(108,155,255,.16);}
+  .sources-code .srcline.current::before{
+    content:"▶";
+    position:absolute;left:0;color:var(--accent);
+    font-size:11px;top:5px;
+  }
+  .scope-panel{
+    border-left:1px solid rgba(255,255,255,.08);
+    padding:12px 14px;
+    font-family:var(--mono-font);
+    font-size:12.5px;
+  }
+  .scope-panel h4{
+    margin:0 0 8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--console-muted);font-weight:600;
+  }
+  .scope-row{
+    display:flex;justify-content:space-between;gap:8px;
+    padding:3px 0;color:var(--console-text);
+  }
+  .scope-row .v{color:#f0b84f;}
+  .stepper-controls{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 16px;
+    background:var(--console-bg);
+    border-top:1px solid rgba(255,255,255,.08);
+  }
+  .step-label{font-family:var(--mono-font);font-size:12px;color:var(--console-muted);}
+
+  /* ---- error cards ---- */
+  .error-card{
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow:hidden;
+    margin:18px 0;
+  }
+  .error-card .head{
+    padding:14px 18px;
+    background:var(--surface-2);
+    border-bottom:1px solid var(--border);
+    display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .error-card .head .name{font-weight:600;font-size:15px;}
+  .badge{
+    font-family:var(--mono-font);
+    font-size:11.5px;
+    padding:3px 9px;
+    border-radius:999px;
+    background:var(--error-tint);
+    color:var(--error);
+    white-space:nowrap;
+  }
+  .error-card .body{padding:18px;}
+
+  /* select for examples */
+  select.picker{
+    font-family:var(--display-font);
+    font-size:14px;
+    padding:9px 12px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--text);
+  }
+
+  .year-form{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+  input.year-input{
+    font-family:var(--mono-font);
+    font-size:15px;
+    width:120px;
+    padding:9px 12px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--text);
+  }
+
+  footer{
+    max-width:760px;margin:0 auto;padding:40px 0 10px;
+    color:var(--text-muted);font-size:14px;
+    border-top:1px solid var(--border);
+  }
+
+  @media (max-width:640px){
+    .sources-panel{grid-template-columns:1fr;}
+    .scope-panel{border-left:none;border-top:1px solid rgba(255,255,255,.08);}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <p class="kicker">// guia interativo</p>
+  <h1>O debugger, explicado a mostrar, não só a dizer</h1>
+  <p class="lede">Os exemplos nesta página correm mesmo dentro do teu navegador. Quando dizemos "isto dá este erro", clica em Executar e vê o erro verdadeiro aparecer — exatamente como apareceria na tua própria consola.</p>
+</header>
+
+<main>
+
+  <section>
+    <span class="section-num">01</span>
+    <h2>O que é um debugger?</h2>
+    <p>Um <strong>debugger</strong> é uma ferramenta que te ajuda a encontrar e a perceber erros no código. Não escreve o código certo por ti — mas mostra-te exatamente onde e porquê algo correu mal, para seres tu a corrigir.</p>
+    <p>O nome vem de "bug" (inseto, em inglês): há muitas décadas, um erro real num computador foi causado por uma mariposa presa dentro da máquina. "Debug" passou a significar "tirar o erro do código".</p>
+  </section>
+
+  <section class="wide">
+    <span class="section-num">02</span>
+    <h2>Experimenta: corre código a sério</h2>
+    <p class="lead-p">Escolhe um exemplo. O botão Executar corre o código tal como está escrito, dentro desta página — não é uma simulação do resultado, é o resultado real.</p>
+
+    <div class="card">
+      <div class="card-title">Exemplo</div>
+      <select class="picker" id="exampleSelect"></select>
+
+      <pre class="code" id="exampleCode"></pre>
+
+      <div class="btn-row">
+        <button class="btn" id="runBtn">▶ Executar</button>
+        <button class="btn secondary" id="clearBtn">Limpar resultado</button>
+      </div>
+
+      <div class="console-out" id="exampleOut">
+        <div class="line empty">(ainda não executado — clica em Executar)</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wide">
+    <span class="section-num">03</span>
+    <h2>Testa a tua própria entrada</h2>
+    <p class="lead-p">Esta função verifica se um ano é bissexto. Escreve um ano qualquer e corre a função de verdade.</p>
+    <div class="card">
+      <pre class="code">function <span class="k">isLeapYear</span>(year) {
+  <span class="k">if</span> (year % 400 === 0) <span class="k">return</span> <span class="s">`${year} é um ano bissexto.`</span>;
+  <span class="k">if</span> (year % 100 === 0) <span class="k">return</span> <span class="s">`${year} não é um ano bissexto.`</span>;
+  <span class="k">if</span> (year % 4 === 0) <span class="k">return</span> <span class="s">`${year} é um ano bissexto.`</span>;
+  <span class="k">return</span> <span class="s">`${year} não é um ano bissexto.`</span>;
+}</pre>
+      <div class="year-form">
+        <label for="yearInput" style="font-size:14px;color:var(--text-muted);">Ano:</label>
+        <input class="year-input" id="yearInput" type="number" value="2026" inputmode="numeric">
+        <button class="btn" id="yearBtn">Verificar</button>
+      </div>
+      <div class="console-out" id="yearOut">
+        <div class="line empty">(escreve um ano e clica em Verificar)</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wide">
+    <span class="section-num">04</span>
+    <h2>Onde isto aparece no navegador a sério</h2>
+    <p class="lead-p">Isto é uma reconstrução fiel do que vês quando abres as ferramentas de developer (tecla <code class="inline">F12</code>, ou botão direito → Inspecionar) e abres o separador <strong>Console</strong>.</p>
+
+    <div class="browser-frame">
+      <div class="browser-topbar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="browser-url">meu-site.html</span>
+      </div>
+      <div class="devtools-tabs">
+        <span class="devtools-tab">Elements</span>
+        <span class="devtools-tab active">Console</span>
+        <span class="devtools-tab">Sources</span>
+        <span class="devtools-tab">Network</span>
+      </div>
+      <div class="devtools-panel">
+        <div class="devtools-console-line log"><span class="prompt">&gt;</span> Levantar da cama</div>
+        <div class="devtools-console-line log"><span class="prompt">&gt;</span> Escovar os dentes</div>
+        <div class="devtools-console-line err"><span class="prompt">&gt;</span> Uncaught TypeError: greeting is not a function</div>
+        <div class="devtools-console-line log"><span class="prompt">&gt;</span> <span style="opacity:.5">▌</span></div>
+      </div>
+    </div>
+    <div class="callout">
+      <span class="tag">Console</span>
+      <span>Tudo o que escreves com <code class="inline">console.log()</code> aparece aqui a branco. Um erro que o teu código não apanhou aparece a vermelho, com o tipo de erro e a mensagem.</span>
+    </div>
+  </section>
+
+  <section class="wide">
+    <span class="section-num">05</span>
+    <h2>Pontos de paragem (breakpoints), passo a passo</h2>
+    <p class="lead-p">Um breakpoint faz o código parar numa linha escolhida, para veres os valores das variáveis nesse exato momento. Esta demonstração simula o separador <strong>Sources</strong> do DevTools: clica em "Avançar" e segue a linha a correr.</p>
+
+    <div class="browser-frame">
+      <div class="devtools-tabs" style="padding-top:10px;">
+        <span class="devtools-tab">Console</span>
+        <span class="devtools-tab active">Sources</span>
+        <span class="devtools-tab">Network</span>
+      </div>
+      <div class="sources-panel">
+        <div class="sources-code" id="sourcesCode"></div>
+        <div class="scope-panel">
+          <h4>Scope</h4>
+          <div id="scopeRows"></div>
+        </div>
+      </div>
+      <div class="stepper-controls">
+        <button class="btn" id="stepBtn">Avançar ▸</button>
+        <button class="btn secondary" id="stepResetBtn">Reiniciar</button>
+        <span class="step-label" id="stepLabel">parado na linha 2 — antes do loop começar</span>
+      </div>
+    </div>
+    <div class="callout">
+      <span class="tag">Breakpoint</span>
+      <span>O ponto vermelho junto ao número da linha é o breakpoint. A seta azul mostra onde a execução está parada agora mesmo. O painel Scope, à direita, mostra o valor atual de cada variável — sem teres de adivinhar nada.</span>
+    </div>
+  </section>
+
+  <section class="wide">
+    <span class="section-num">06</span>
+    <h2>Três erros comuns — a sério, não inventados</h2>
+    <p class="lead-p">Cada cartão tem o código exato e o botão corre-o de verdade. A mensagem de erro que aparece é a mensagem real que o motor de JavaScript gera — a mesma que verias na tua própria consola.</p>
+
+    <div id="errorCards"></div>
+  </section>
+
+  <section>
+    <span class="section-num">07</span>
+    <h2>Como ler qualquer mensagem de erro</h2>
+    <ul class="points">
+      <li><strong>O tipo</strong> — por exemplo <code class="inline">TypeError</code> ou <code class="inline">SyntaxError</code>. Diz-te a categoria do problema.</li>
+      <li><strong>A descrição</strong> — a frase a seguir aos dois pontos. Costuma dizer exatamente o que correu mal.</li>
+      <li><strong>A linha</strong> — muitas consolas mostram o ficheiro e o número da linha à direita da mensagem, ou permitem clicar para lá saltar.</li>
+    </ul>
+    <p>Lê sempre a mensagem com calma antes de mexer no código — na maioria das vezes ela já diz onde está o problema.</p>
+  </section>
+
+  <section>
+    <span class="section-num">08</span>
+    <h2>Dicas finais</h2>
+    <ul class="points">
+      <li>Errar é normal — até para quem programa há anos. Encontrar o erro é parte do trabalho, não um sinal de que fizeste algo errado.</li>
+      <li>Testa o código aos poucos. É muito mais fácil encontrar um erro em 3 linhas novas do que em 300.</li>
+      <li>Usa <code class="inline">console.log()</code> sempre que não tiveres a certeza do que uma variável contém naquele momento.</li>
+      <li>Com a prática, vais começar a reconhecer os erros mais comuns só pelo nome.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  Guia interativo — todo o código desta página corre no teu navegador, localmente. Nada é enviado para fora.
+</footer>
+
+<script>
+(function(){
+
+  // ---------- helpers ----------
+  function renderOutput(container, entries){
+    container.innerHTML = '';
+    if(!entries.length){
+      container.innerHTML = '<div class="line empty">(sem saída)</div>';
+      return;
+    }
+    entries.forEach(function(e){
+      var div = document.createElement('div');
+      div.className = 'line ' + (e.type === 'error' ? 'err' : 'log');
+      var marker = document.createElement('span');
+      marker.className = 'marker';
+      marker.textContent = e.type === 'error' ? '✕' : '›';
+      var text = document.createElement('span');
+      text.textContent = e.text;
+      div.appendChild(marker);
+      div.appendChild(text);
+      container.appendChild(div);
+    });
+  }
+
+  function runSource(code){
+    var entries = [];
+    var fakeConsole = {
+      log: function(){
+        var parts = Array.prototype.slice.call(arguments).map(function(a){
+          if (typeof a === 'object') { try { return JSON.stringify(a); } catch(e){ return String(a); } }
+          return String(a);
+        });
+        entries.push({type:'log', text: parts.join(' ')});
+      }
+    };
+    try{
+      var fn = new Function('console', '"use strict";\n' + code);
+      var ret = fn(fakeConsole);
+      if (typeof ret !== 'undefined') {
+        entries.push({type:'log', text: String(ret)});
+      }
+    } catch(err){
+      entries.push({type:'error', text: err.constructor.name + ': ' + err.message});
+    }
+    return entries;
+  }
+
+  // ---------- section 02: picker of examples ----------
+  var examples = [
+    {
+      label: 'Ano bissexto (isLeapYear)',
+      code: 'function isLeapYear(year) {\n  if (year % 400 === 0) return `${year} é um ano bissexto.`;\n  if (year % 100 === 0) return `${year} não é um ano bissexto.`;\n  if (year % 4 === 0) return `${year} é um ano bissexto.`;\n  return `${year} não é um ano bissexto.`;\n}\n\nconsole.log(isLeapYear(2024));\nconsole.log(isLeapYear(1900));'
+    },
+    {
+      label: 'evenSum — com o bug original',
+      code: 'function evenSum(numbers) {\n  let sum = 0;\n  for (let i = 0; i < numbers.length; i++) {\n    const number = numbers[i];\n    if (number % 2 === 1) {   // bug: isto apanha os ÍMPARES\n      sum += number;\n    }\n  }\n  return sum;\n}\n\nconsole.log(evenSum([1, 2, 3, 4]));'
+    },
+    {
+      label: 'evenSum — corrigido',
+      code: 'function evenSum(numbers) {\n  let sum = 0;\n  for (let i = 0; i < numbers.length; i++) {\n    const number = numbers[i];\n    if (number % 2 === 0) {   // corrigido: agora apanha os pares\n      sum += number;\n    }\n  }\n  return sum;\n}\n\nconsole.log(evenSum([1, 2, 3, 4]));'
+    },
+    {
+      label: 'Imposto sobre preços (processPrices)',
+      code: 'function addTax(price) {\n  return price * 1.10;\n}\n\nfunction processPrices(prices) {\n  for (let i = 0; i < prices.length; i++) {\n    const finalPrice = addTax(prices[i]);\n    console.log(`Item ${i + 1}: preço base ${prices[i]} - preço final ${finalPrice.toFixed(0)}`);\n  }\n}\n\nprocessPrices([100, 50, 200]);'
+    }
+  ];
+
+  var select = document.getElementById('exampleSelect');
+  var codeEl = document.getElementById('exampleCode');
+  var outEl = document.getElementById('exampleOut');
+
+  examples.forEach(function(ex, i){
+    var opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = ex.label;
+    select.appendChild(opt);
+  });
+
+  function loadExample(i){
+    codeEl.textContent = examples[i].code;
+    outEl.innerHTML = '<div class="line empty">(ainda não executado — clica em Executar)</div>';
+  }
+  select.addEventListener('change', function(){ loadExample(this.value); });
+  loadExample(0);
+
+  document.getElementById('runBtn').addEventListener('click', function(){
+    var code = examples[select.value].code;
+    renderOutput(outEl, runSource(code));
+  });
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    outEl.innerHTML = '<div class="line empty">(ainda não executado — clica em Executar)</div>';
+  });
+
+  // ---------- section 03: leap year checker ----------
+  var yearInput = document.getElementById('yearInput');
+  var yearOut = document.getElementById('yearOut');
+  var yearFnCode = 'function isLeapYear(year) {\n  if (year % 400 === 0) return `${year} é um ano bissexto.`;\n  if (year % 100 === 0) return `${year} não é um ano bissexto.`;\n  if (year % 4 === 0) return `${year} é um ano bissexto.`;\n  return `${year} não é um ano bissexto.`;\n}\nconsole.log(isLeapYear(' ;
+
+  function runYear(){
+    var y = parseInt(yearInput.value, 10);
+    if (isNaN(y)) {
+      renderOutput(yearOut, [{type:'error', text:'Escreve um número de ano válido.'}]);
+      return;
+    }
+    renderOutput(yearOut, runSource(yearFnCode + y + '));'));
+  }
+  document.getElementById('yearBtn').addEventListener('click', runYear);
+  yearInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') runYear(); });
+
+  // ---------- section 05: breakpoint stepper ----------
+  var sourceLines = [
+    'function evenSum(numbers) {',
+    '  let sum = 0;',
+    '  for (let i = 0; i < numbers.length; i++) {',
+    '    const number = numbers[i];',
+    '    if (number % 2 === 0) {',
+    '      sum += number;',
+    '    }',
+    '  }',
+    '  return sum;',
+    '}'
+  ];
+  // steps: which line is "current", and the scope values at that moment
+  var steps = [
+    {line: 1, scope: {numbers:'[1, 2, 3, 4]', sum: undefined, i: undefined, number: undefined}, label:'parado na linha 2 — antes do loop começar'},
+    {line: 2, scope: {numbers:'[1, 2, 3, 4]', sum: 0, i: undefined, number: undefined}, label:'linha 3 — sum foi inicializado a 0'},
+    {line: 3, scope: {numbers:'[1, 2, 3, 4]', sum: 0, i: 0, number: undefined}, label:'linha 3 — início da 1ª volta, i = 0'},
+    {line: 4, scope: {numbers:'[1, 2, 3, 4]', sum: 0, i: 0, number: 1}, label:'linha 4 — number = numbers[0] = 1'},
+    {line: 5, scope: {numbers:'[1, 2, 3, 4]', sum: 0, i: 0, number: 1}, label:'linha 5 — 1 % 2 === 0? não, salta o if'},
+    {line: 3, scope: {numbers:'[1, 2, 3, 4]', sum: 0, i: 1, number: 1}, label:'linha 3 — 2ª volta, i = 1'},
+    {line: 4, scope: {numbers:'[1, 2, 3, 4]', sum: 0, i: 1, number: 2}, label:'linha 4 — number = numbers[1] = 2'},
+    {line: 5, scope: {numbers:'[1, 2, 3, 4]', sum: 0, i: 1, number: 2}, label:'linha 5 — 2 % 2 === 0? sim, entra no if'},
+    {line: 6, scope: {numbers:'[1, 2, 3, 4]', sum: 2, i: 1, number: 2}, label:'linha 6 — sum passou a 2'},
+    {line: 3, scope: {numbers:'[1, 2, 3, 4]', sum: 2, i: 2, number: 2}, label:'linha 3 — 3ª volta, i = 2'},
+    {line: 4, scope: {numbers:'[1, 2, 3, 4]', sum: 2, i: 2, number: 3}, label:'linha 4 — number = numbers[2] = 3'},
+    {line: 5, scope: {numbers:'[1, 2, 3, 4]', sum: 2, i: 2, number: 3}, label:'linha 5 — 3 % 2 === 0? não, salta o if'},
+    {line: 3, scope: {numbers:'[1, 2, 3, 4]', sum: 2, i: 3, number: 3}, label:'linha 3 — 4ª volta, i = 3'},
+    {line: 4, scope: {numbers:'[1, 2, 3, 4]', sum: 2, i: 3, number: 4}, label:'linha 4 — number = numbers[3] = 4'},
+    {line: 5, scope: {numbers:'[1, 2, 3, 4]', sum: 2, i: 3, number: 4}, label:'linha 5 — 4 % 2 === 0? sim, entra no if'},
+    {line: 6, scope: {numbers:'[1, 2, 3, 4]', sum: 6, i: 3, number: 4}, label:'linha 6 — sum passou a 6'},
+    {line: 8, scope: {numbers:'[1, 2, 3, 4]', sum: 6, i: 4, number: 4}, label:'linha 3 — condição falha (i=4), sai do loop'},
+    {line: 9, scope: {numbers:'[1, 2, 3, 4]', sum: 6, i: 4, number: 4}, label:'linha 9 — devolve sum = 6 (fim)'}
+  ];
+  var breakpointLine = 4; // 0-indexed: the "const number = numbers[i]" line
+  var stepIdx = 0;
+
+  var sourcesCodeEl = document.getElementById('sourcesCode');
+  var scopeRowsEl = document.getElementById('scopeRows');
+  var stepLabelEl = document.getElementById('stepLabel');
+
+  function fmtVal(v){ return v === undefined ? '—' : v; }
+
+  function renderStep(){
+    var s = steps[stepIdx];
+    sourcesCodeEl.innerHTML = '';
+    sourceLines.forEach(function(txt, idx){
+      var row = document.createElement('div');
+      row.className = 'srcline' + (idx === breakpointLine ? ' breakpoint' : '') + (idx === s.line ? ' current' : '');
+      var ln = document.createElement('span'); ln.className='ln'; ln.textContent = idx+1;
+      var t = document.createElement('span'); t.className='txt'; t.textContent = txt;
+      row.appendChild(ln); row.appendChild(t);
+      sourcesCodeEl.appendChild(row);
+    });
+    scopeRowsEl.innerHTML = '';
+    ['numbers','i','number','sum'].forEach(function(k){
+      var row = document.createElement('div');
+      row.className = 'scope-row';
+      row.innerHTML = '<span>'+k+'</span><span class="v">'+fmtVal(s.scope[k])+'</span>';
+      scopeRowsEl.appendChild(row);
+    });
+    stepLabelEl.textContent = s.label + '  (' + (stepIdx+1) + '/' + steps.length + ')';
+    document.getElementById('stepBtn').disabled = stepIdx >= steps.length - 1;
+  }
+
+  document.getElementById('stepBtn').addEventListener('click', function(){
+    if (stepIdx < steps.length - 1) { stepIdx++; renderStep(); }
+  });
+  document.getElementById('stepResetBtn').addEventListener('click', function(){
+    stepIdx = 0; renderStep();
+  });
+  renderStep();
+
+  // ---------- section 06: error cards ----------
+  var errorExamples = [
+    {
+      name: 'Chamar uma string como se fosse função',
+      badge: 'TypeError',
+      code: 'const greeting = "Olá, mundo!";\n\nfunction sayHello() {\n  console.log(greeting);\n}\n\ngreeting();\n\nconsole.log("Concluído");'
+    },
+    {
+      name: 'push() num valor que não é array',
+      badge: 'TypeError',
+      code: 'let myArray = 14;\nmyArray.push(2);'
+    },
+    {
+      name: 'Reatribuir uma variável const',
+      badge: 'TypeError',
+      code: 'const score = 10;\nscore = 15;\nconsole.log(score);'
+    }
+  ];
+
+  var errorCardsEl = document.getElementById('errorCards');
+  errorExamples.forEach(function(ex, idx){
+    var card = document.createElement('div');
+    card.className = 'error-card';
+    card.innerHTML =
+      '<div class="head"><span class="name">'+ex.name+'</span><span class="badge">'+ex.badge+'</span></div>' +
+      '<div class="body">' +
+        '<pre class="code">'+ex.code.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre>' +
+        '<div class="btn-row"><button class="btn" data-idx="'+idx+'">▶ Executar</button></div>' +
+        '<div class="console-out" id="errOut'+idx+'"><div class="line empty">(ainda não executado)</div></div>' +
+      '</div>';
+    errorCardsEl.appendChild(card);
+  });
+  errorCardsEl.addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-idx]');
+    if (!btn) return;
+    var idx = parseInt(btn.getAttribute('data-idx'), 10);
+    var out = document.getElementById('errOut'+idx);
+    renderOutput(out, runSource(errorExamples[idx].code));
+  });
+
+})();
+</script>
+</body>
+</html>
